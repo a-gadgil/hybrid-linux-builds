@@ -1,0 +1,13 @@
+# Build outputs & binaries
+dist/*
+!dist/.gitkeep
+*.o
+*.a
+*.so
+*.out
+
+# Local / editor junk
+.DS_Store
+*.swp
+*~
+.env
