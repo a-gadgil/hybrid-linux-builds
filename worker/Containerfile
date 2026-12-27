@@ -1,0 +1,20 @@
+FROM debian:bookworm AS builder
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    build-essential cmake pkg-config libhiredis-dev libpq-dev \
+    && rm -rf /var/lib/apt/lists/*
+WORKDIR /src
+COPY CMakeLists.txt ./
+COPY src/ ./src/
+RUN cmake -S . -B build -DCMAKE_BUILD_TYPE=Release && \
+    cmake --build build -j"$(nproc)"
+
+FROM debian:bookworm-slim
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    libhiredis0.14 libpq5 \
+    && rm -rf /var/lib/apt/lists/* \
+    && useradd --system --no-create-home --shell /usr/sbin/nologin appuser \
+    && mkdir -p /var/lib/jobs/blobs && chown -R appuser:appuser /var/lib/jobs
+COPY --from=builder /src/build/job-worker /usr/local/bin/job-worker
+USER appuser
+ENV REDIS_ADDR=host.containers.internal:6379 BLOB_DIR=/var/lib/jobs/blobs
+ENTRYPOINT ["/usr/local/bin/job-worker"]
