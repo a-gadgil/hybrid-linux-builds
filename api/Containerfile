@@ -1,0 +1,14 @@
+FROM docker.io/library/golang:1.27-bookworm AS builder
+WORKDIR /src
+COPY go.mod go.sum ./
+RUN go mod download
+COPY main.go ./
+RUN CGO_ENABLED=0 GOOS=linux go build -o /out/job-api .
+
+FROM docker.io/library/debian:bookworm-slim
+RUN useradd --system --no-create-home --shell /usr/sbin/nologin appuser
+COPY --from=builder /out/job-api /usr/local/bin/job-api
+USER appuser
+ENV BIND_ADDR=0.0.0.0 PORT=8080
+EXPOSE 8080
+ENTRYPOINT ["/usr/local/bin/job-api"]
