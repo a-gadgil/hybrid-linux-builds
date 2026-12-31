@@ -11,3 +11,8 @@ dist/*
 *.swp
 *~
 .env
+# Rust build artifacts
+**/target/
+
+# Compiled C++ binary
+02-caddy-rust-cpp-pg/cpp-scoring/scoring-api
