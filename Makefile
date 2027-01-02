@@ -1,14 +1,15 @@
-.PHONY: build clean oci
+.PHONY: all api worker clean
 
-BINARY := dist/objstore
+all: api worker
 
-build:
-	@mkdir -p dist
-	CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go -C src/objstore build \
-		-trimpath -ldflags="-s -w" -o ../../$(BINARY) .
+api:
+	mkdir -p bin
+	cd services/api && go build -o ../../bin/lab-api .
 
-oci: build
-	podman build -t localhost/objstore:dev -f Containerfile .
+worker:
+	cmake -S services/worker -B services/worker/build -DCMAKE_BUILD_TYPE=Release
+	cmake --build services/worker/build -j$$(nproc)
+	mkdir -p bin && cp services/worker/build/lab-worker bin/lab-worker
 
 clean:
-	rm -rf dist/
+	rm -rf bin services/worker/build

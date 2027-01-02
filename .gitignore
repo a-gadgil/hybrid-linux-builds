@@ -11,3 +11,8 @@ dist/*
 *.swp
 *~
 .env
+
+# Build artifacts
+bin/
+services/worker/build/
+**/target/
